@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laguna Seca — El circuito</title>
+<meta name="claude:search" content="Guía interactiva del circuito de Laguna Seca (WeatherTech Raceway, Monterey, California). Un mapa 2D del trazado en blanco sobre fondo gris que muestra el nombre de cada curva al pasar el cursor, una pestaña de historia, un calendario de eventos hasta 2027 y otra de datos curiosos. Estilo oscuro de aficionado al automovilismo.">
+<style>
+:root{--bg:#3b3e43;--bg2:#2f3135;--panel:#2a2c30;--ink:#f3f3f1;--mute:#b9bcc2;--line:#ffffff;--acc:#f5a524;--acc2:#ff6b3d;--r:14px;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg2);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+h1,h2,h3{line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--acc)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{padding:28px clamp(16px,4vw,48px) 0;max-width:1200px;margin:0 auto}
+.kicker{letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--acc);font-weight:700}
+header.top h1{font-size:clamp(30px,5vw,52px);font-weight:800;margin-top:6px}
+header.top p{color:var(--mute);margin:8px 0 0;max-width:62ch}
+nav.tabs{max-width:1200px;margin:22px auto 0;padding:0 clamp(16px,4vw,48px);display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid #ffffff22}
+nav.tabs button{background:none;border:0;padding:12px 18px;border-bottom:3px solid transparent;color:var(--mute);font-weight:600;white-space:nowrap;margin-bottom:-1px}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acc)}
+nav.tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:6px}
+main{max-width:1200px;margin:0 auto;padding:24px clamp(16px,4vw,48px) 64px}
+section.pane[hidden]{display:none}
+</style>
+
+<header class="top">
+  <div class="kicker">Monterey · California · desde 1957</div>
+  <h1>Laguna Seca</h1>
+  <p>WeatherTech Raceway Laguna Seca: 11 curvas, 2,238 millas y la curva más famosa del automovilismo estadounidense.</p>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Secciones">
+  <button role="tab" id="t-inicio" aria-controls="p-inicio" aria-selected="true" data-tab="inicio">Inicio</button>
+  <button role="tab" id="t-historia" aria-controls="p-historia" aria-selected="false" data-tab="historia">Historia</button>
+  <button role="tab" id="t-calendario" aria-controls="p-calendario" aria-selected="false" data-tab="calendario">Calendario</button>
+  <button role="tab" id="t-curiosidades" aria-controls="p-curiosidades" aria-selected="false" data-tab="curiosidades">Datos curiosos</button>
+</nav>
+
+<main>
+<!-- ============ INICIO ============ -->
+<section class="pane" id="p-inicio" role="tabpanel" aria-labelledby="t-inicio">
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--panel);border-radius:var(--r);padding:12px 14px}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+.homegrid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+@media(max-width:900px){.homegrid{grid-template-columns:1fr}}
+.mapwrap{background:var(--bg);border-radius:18px;padding:8px;position:relative;box-shadow:inset 0 0 0 1px #ffffff14;background-image:radial-gradient(circle at 30% 20%,#4a4d53 0,#3b3e43 60%)}
+svg#map{width:100%;height:auto;display:block;touch-action:manipulation}
+.hint{color:var(--mute);font-size:13px;text-align:center;margin:8px 0 2px}
+.zone{cursor:pointer}
+.zone .hit{fill:transparent;stroke:transparent}
+.zone .ring{fill:none;stroke:var(--acc);stroke-width:3;opacity:0;transition:opacity .15s}
+.zone .glow{stroke:var(--acc);opacity:0;transition:opacity .15s;fill:none;stroke-linecap:round}
+.zone.on .ring,.zone.on .glow{opacity:1}
+.badge circle{fill:#2a2c30;stroke:#ffffffcc;stroke-width:1.5;transition:fill .15s}
+.badge text{fill:#fff;font:700 12px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.zone.on .badge circle{fill:var(--acc);stroke:var(--acc)}
+.zone.on .badge text{fill:#1b1b1b}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{background:var(--panel);border:1px solid #ffffff1f;border-radius:999px;padding:5px 11px;font-size:13px;color:var(--mute)}
+.chip:hover,.chip.on{color:#1b1b1b;background:var(--acc);border-color:var(--acc)}
+.side{background:var(--panel);border-radius:18px;padding:16px;position:sticky;top:12px}
+.side h2{font-size:22px}
+.side .num{display:inline-block;font-size:12px;font-weight:700;color:var(--acc);letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.side p{color:#dcdde0;font-size:15px;margin:10px 0 0}
+.side .empty{color:var(--mute)}
+.ph{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:#1f2023;margin-top:12px;display:grid;place-items:center}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .nofoto{text-align:center;color:var(--mute);font-size:13px;padding:10px}
+.ph .nofoto svg{width:44px;height:44px;opacity:.5;display:block;margin:0 auto 6px}
+.addbtn{margin-top:10px;background:none;border:1px dashed #ffffff55;border-radius:10px;padding:8px 12px;font-size:13px;color:var(--mute);width:100%}
+.addbtn:hover{color:var(--ink);border-color:var(--acc)}
+.rmbtn{margin-top:6px;background:none;border:0;color:var(--mute);font-size:12px;text-decoration:underline;padding:0}
+#tip{position:fixed;z-index:50;width:250px;background:#1b1c1f;border:1px solid #ffffff2a;border-radius:14px;padding:8px;box-shadow:0 14px 40px #0009;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+#tip.show{opacity:1;transform:none}
+#tip .ph{margin-top:0;aspect-ratio:16/10}
+#tip h3{font-size:16px;margin:8px 4px 2px}
+#tip small{display:block;color:var(--mute);margin:0 4px 4px;font-size:12px}
+@media (hover:none){#tip{display:none}}
+</style>
+<div class="stats">
+  <div class="stat"><b>2,238 mi</b><span>3,602 km</span></div>
+  <div class="stat"><b>11</b><span>curvas</span></div>
+  <div class="stat"><b>≈55 m</b><span>desnivel</span></div>
+  <div class="stat"><b>1957</b><span>inauguración</span></div>
+</div>
+<div class="homegrid">
+  <div>
+    <div class="mapwrap">
+      <svg id="map" viewBox="0 0 1000 620" role="img" aria-label="Trazado esquemático de Laguna Seca con sus 11 curvas"></svg>
+      <p class="hint">Pasa el cursor por cada zona del trazado (o toca en el móvil). Mapa esquemático, no a escala.</p>
+    </div>
+    <div class="chips" id="chips" aria-label="Zonas del circuito"></div>
+  </div>
+  <aside class="side" id="side" aria-live="polite"></aside>
+</div>
+<div id="tip" aria-hidden="true"></div>
+</section>
+
+<!-- ============ HISTORIA ============ -->
+<section class="pane" id="p-historia" role="tabpanel" aria-labelledby="t-historia" hidden>
+<style>
+.lead{font-size:18px;color:#dcdde0;max-width:70ch;margin:0 0 26px}
+.tl{position:relative;margin:0;padding:0 0 0 26px;list-style:none;max-width:820px}
+.tl::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:#ffffff2a}
+.tl li{position:relative;margin:0 0 22px}
+.tl li::before{content:"";position:absolute;left:-26px;top:7px;width:14px;height:14px;border-radius:50%;background:var(--bg2);border:3px solid var(--acc)}
+.tl .yr{font-weight:800;color:var(--acc);font-size:14px;letter-spacing:.06em}
+.tl h3{font-size:19px;margin:2px 0 4px}
+.tl p{margin:0;color:#d4d5d9}
+.layouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:8px 0 34px}
+.lay{background:var(--panel);border-radius:var(--r);padding:16px}
+.lay small{color:var(--acc);font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:11px}
+.lay b{display:block;font-size:20px;margin:4px 0}
+.lay span{color:var(--mute);font-size:14px}
+h2.sec{font-size:24px;margin:0 0 14px}
+</style>
+<p class="lead">Laguna Seca nació en 1957, en el hueco de un lago seco, cuando las carreras de Pebble Beach quedaron atrás. De ahí salieron pruebas de Can-Am, CART, MotoGP, IMSA e IndyCar, y una de las curvas más imitadas en los videojuegos.</p>
+
+<h2 class="sec">Tres trazados, un mismo valle</h2>
+<div class="layouts">
+  <div class="lay"><small>1957 – 1987</small><b>1,9 millas</b><span>Trazado original de 9 curvas (≈3,06 km).</span></div>
+  <div class="lay"><small>1988 – 1995</small><b>2,214 millas</b><span>Se añade la sección interior y se alarga la pista (≈3,56 km).</span></div>
+  <div class="lay"><small>1996 – hoy</small><b>2,238 millas</b><span>Configuración actual de 11 curvas (≈3,60 km).</span></div>
+</div>
+
+<h2 class="sec">Línea de tiempo</h2>
+<ol class="tl">
+  <li><div class="yr">1950</div><h3>Las carreras de Pebble Beach</h3><p>Las Pebble Beach Road Races inician la tradición de carreras en la península de Monterey, sobre carreteras públicas entre los pinos del bosque Del Monte.</p></li>
+  <li><div class="yr">1957</div><h3>Nace el circuito</h3><p>Tras abandonarse Pebble Beach por peligroso, se construye Laguna Seca en un terreno de Fort Ord, antiguo campo de maniobras y tiro de artillería del ejército. Costó 1,5 millones de dólares, reunidos entre empresas y vecinos de la zona. La primera carrera, el 9 de noviembre de 1957, la ganó Pete Lovely con un Ferrari.</p></li>
+  <li><div class="yr">1957</div><h3>Un trazado dibujado en la tierra</h3><p>El arquitecto Wallace Holm, presidente del comité de desarrollo del recinto, diseñó el recorrido; se cuenta que lo dibujó en el suelo para las excavadoras. El nombre, «laguna seca», alude al lecho del lago sobre el que se asienta.</p></li>
+  <li><div class="yr">1974</div><h3>Pasa a manos públicas</h3><p>El terreno se cede al Departamento de Parques del condado de Monterey, propietario desde entonces. La organización la llevó la entidad sin ánimo de lucro SCRAMP hasta el 1 de enero de 2020.</p></li>
+  <li><div class="yr">1983 – 2004</div><h3>La era CART</h3><p>La serie CART visita Laguna Seca cada temporada. Allí se vivió uno de los adelantamientos más recordados del automovilismo.</p></li>
+  <li><div class="yr">1988</div><h3>Se estira la pista</h3><p>Se añade la sección interior (las curvas 3 y 4), con lo que el circuito crece de 1,9 millas hasta cumplir la longitud mínima que pedía la FIM para el Mundial de motociclismo. Ese año vuelve el Gran Premio de EE. UU. de motos.</p></li>
+  <li><div class="yr">1996</div><h3>«The Pass»</h3><p>En la última vuelta de la carrera CART, Alex Zanardi adelantó a Bryan Herta por el interior del Corkscrew y ganó. Sigue siendo el momento más famoso del circuito.</p></li>
+  <li><div class="yr">1999</div><h3>Seguridad tras la tragedia</h3><p>Gonzalo Rodríguez murió en un accidente en los entrenamientos del fin de semana CART, a la altura del Corkscrew. Después se añadió una zona de escape al final de la Rahal Straight.</p></li>
+  <li><div class="yr">2002 – 2017</div><h3>Mazda Raceway</h3><p>El circuito se llama Mazda Raceway Laguna Seca. En ese periodo regresó el MotoGP (2005–2013).</p></li>
+  <li><div class="yr">2006</div><h3>Reformas para las motos</h3><p>Se derriba el antiguo centro de medios para ampliar la escapatoria de la curva 1 y se aplana la «joroba» de lo alto de la Rahal Straight.</p></li>
+  <li><div class="yr">2018 – 2019</div><h3>WeatherTech y regreso del IndyCar</h3><p>Desde 2018 el recinto se llama WeatherTech Raceway Laguna Seca. En 2019 el IndyCar volvió a Monterey después de años de ausencia.</p></li>
+  <li><div class="yr">2023</div><h3>Asfalto nuevo y puente nuevo</h3><p>El circuito fue reasfaltado por completo y estrenó el puente Mission Foods. Ese año Álex Palou fijó el récord de carrera: 1:08.4168 con IndyCar.</p></li>
+  <li><div class="yr">2027</div><h3>70 aniversario</h3><p>Laguna Seca cumple 70 años. Sus citas más esperadas llegan en abril, con IMSA, y en septiembre, con el IndyCar.</p></li>
+</ol>
+</section>
+
+<!-- ============ CALENDARIO ============ -->
+<section class="pane" id="p-calendario" role="tabpanel" aria-labelledby="t-calendario" hidden>
+<style>
+.calhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.next{background:linear-gradient(120deg,#4a3410,#2a2c30);border:1px solid #f5a52455;border-radius:var(--r);padding:14px 18px;flex:1;min-width:260px}
+.next small{color:var(--acc);font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:11px}
+.next b{display:block;font-size:20px;margin-top:2px}
+.next span{color:var(--mute);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;color:var(--mute);margin-bottom:16px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.calgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+@media(max-width:980px){.calgrid{grid-template-columns:1fr}}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.month{background:var(--panel);border-radius:var(--r);padding:10px 10px 12px}
+.month h3{font-size:14px;text-transform:capitalize;margin:0 0 6px;color:#e8e8e8}
+.dow,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.dow span{font-size:10px;color:var(--mute)}
+.days span{font-size:11px;padding:3px 0;border-radius:5px;color:#cfd0d4}
+.days span.ev{color:#101010;font-weight:700;cursor:pointer}
+.days span.ev.hl{outline:2px solid #fff}
+.evlist{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.evlist li{background:var(--panel);border-radius:var(--r);padding:12px 14px;border-left:5px solid var(--c);cursor:default}
+.evlist li.hl{outline:2px solid #ffffff88}
+.evlist li.past{opacity:.5}
+.evlist .d{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--mute);text-transform:uppercase}
+.evlist .n{font-weight:700;font-size:16px;margin:1px 0}
+.evlist .s{font-size:12px;color:var(--mute)}
+.note{color:var(--mute);font-size:13px;margin-top:16px;max-width:80ch}
+</style>
+<div class="calhead">
+  <div class="next" id="next"></div>
+</div>
+<div class="legend" id="legend"></div>
+<div class="calgrid">
+  <div class="months" id="months"></div>
+  <ol class="evlist" id="evlist" aria-label="Eventos programados"></ol>
+</div>
+<p class="note" id="calnote"></p>
+</section>
+
+<!-- ============ CURIOSIDADES ============ -->
+<section class="pane" id="p-curiosidades" role="tabpanel" aria-labelledby="t-curiosidades" hidden>
+<style>
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.fact{background:var(--panel);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.fact .big{font-size:34px;font-weight:800;color:var(--acc);line-height:1}
+.fact h3{font-size:17px}
+.fact p{margin:0;color:#d4d5d9;font-size:14.5px}
+.fact .ic{position:absolute;right:-8px;top:-14px;font-size:70px;font-weight:900;color:#ffffff08}
+</style>
+<div class="facts" id="facts"></div>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+/* ---------- Tabs ---------- */
+var TABS=["inicio","historia","calendario","curiosidades"];
+function showTab(name,focus){
+  if(TABS.indexOf(name)<0)name="inicio";
+  TABS.forEach(function(t){
+    var b=document.getElementById("t-"+t),p=document.getElementById("p-"+t),on=t===name;
+    b.setAttribute("aria-selected",on?"true":"false");b.tabIndex=on?0:-1;p.hidden=!on;
+    if(on&&focus)b.focus();
+  });
+  try{history.replaceState(null,"","#"+name)}catch(e){location.hash=name}
+  if(name!=="inicio")hideTip();
+}
+document.querySelector("nav.tabs").addEventListener("click",function(e){var b=e.target.closest("[data-tab]");if(b)showTab(b.dataset.tab)});
+document.querySelector("nav.tabs").addEventListener("keydown",function(e){
+  var i=TABS.indexOf(document.querySelector('[role=tab][aria-selected=true]').dataset.tab);
+  if(e.key==="ArrowRight"){showTab(TABS[(i+1)%TABS.length],true);e.preventDefault()}
+  if(e.key==="ArrowLeft"){showTab(TABS[(i+TABS.length-1)%TABS.length],true);e.preventDefault()}
+});
+window.addEventListener("hashchange",function(){showTab(location.hash.slice(1))});
+
+/* ---------- Mapa ---------- */
+// Puntos del trazado (sentido horario). Esquema, no a escala.
+var P=[[230,150],[370,122],[500,108],[600,125],[665,175],[725,235],[775,285],[830,335],[790,385],[720,405],[660,430],[625,480],[570,525],[470,545],[380,525],[310,490],[262,440],[232,402],[185,350],[165,285],[170,205]];
+function pathFrom(pts){
+  var n=pts.length,d="M"+pts[0][0]+" "+pts[0][1];
+  for(var i=0;i<n;i++){
+    var p0=pts[(i+n-1)%n],p1=pts[i],p2=pts[(i+1)%n],p3=pts[(i+2)%n];
+    d+=" C"+(p1[0]+(p2[0]-p0[0])/6).toFixed(1)+" "+(p1[1]+(p2[1]-p0[1])/6).toFixed(1)+" "+(p2[0]-(p3[0]-p1[0])/6).toFixed(1)+" "+(p2[1]-(p3[1]-p1[1])/6).toFixed(1)+" "+p2[0]+" "+p2[1];
+  }
+  return d+"Z";
+}
+var mid=function(a,b){return [(P[a][0]+P[b][0])/2,(P[a][1]+P[b][1])/2]};
+// Zonas. line:[i,j] = tramo recto; at = centro de la zona circular; b = posición de la insignia.
+var Z=[
+ {id:"meta",n:"Recta de meta",lab:"M",line:[0,2],b:[360,78],
+  sub:"Salida y meta",
+  txt:"La recta principal, donde arrancan las carreras. Pasa bajo el puente Mission Foods, estrenado con el reasfaltado completo de 2023, y desemboca en la curva 1."},
+ {id:"t1",n:"Curva 1",lab:"1",at:P[3],b:[600,84],
+  sub:"Ciega y a fondo",
+  txt:"Una curva ciega que se toma a fondo justo después del puente de meta. Parece sencilla, pero muchos pilotos la temen. En 2006 se derribó el antiguo centro de medios para ampliar su escapatoria."},
+ {id:"t2",n:"Andretti Hairpin (Curva 2)",lab:"2",at:P[7],b:[872,335],
+  sub:"Horquilla de Mario Andretti",
+  txt:"Una horquilla lenta y técnica, con doble ápice, que se llega tras una gran frenada: uno de los mejores puntos de adelantamiento. Lleva el nombre de Mario Andretti, campeón del mundo de F1."},
+ {id:"t3",n:"Curva 3",lab:"3",at:P[9],b:[722,444],
+  sub:"Sección interior",
+  txt:"La entrada a la sección interior del circuito, añadida en 1988 para alargar la pista y cumplir los requisitos del Mundial de motociclismo."},
+ {id:"t4",n:"Curva 4",lab:"4",at:P[10],b:[690,395],
+  sub:"Sección interior",
+  txt:"Segunda curva de la sección interior de 1988. Antes de esa reforma, la curva 2 conducía directamente a lo que hoy es la curva 5."},
+ {id:"t5",n:"Curva 5",lab:"5",at:P[11],b:[665,512],
+  sub:"Cuesta arriba",
+  txt:"Curva rápida en subida. Los pilotos la señalan, junto con la 2, la 6, el Corkscrew y la última curva, entre los puntos donde se puede adelantar."},
+ {id:"t6",n:"Curva 6",lab:"6",at:P[12],b:[540,572],
+  sub:"La cima",
+  txt:"La subida llega a lo alto de la colina. Desde aquí empieza la Rahal Straight, y desde aquí se prepara todo el tramo final de la vuelta."},
+ {id:"rahal",n:"Rahal Straight",lab:"R",line:[13,14],b:[425,586],
+  sub:"Entre la curva 6 y la 7",
+  txt:"La recta que sube por el lado este del circuito, llamada así por Bobby Rahal, cuatro veces ganador consecutivo en CART aquí. En 2006 se aplanó la «joroba» de su parte alta para las motos."},
+ {id:"t7",n:"Curva 7",lab:"7",at:P[15],b:[340,528],
+  sub:"Antes del Corkscrew",
+  txt:"La última frenada antes de la cresta del Corkscrew. Se llega cruzando un cambio de rasante, con el coche ya orientado para tirarse cuesta abajo."},
+ {id:"cork",n:"The Corkscrew (Curvas 8 y 8A)",lab:"8",at:mid(16,17),b:[218,462],r:36,
+  sub:"Izquierda-derecha en caída",
+  txt:"La curva más famosa del automovilismo estadounidense: una izquierda y una derecha cerradas en una caída ciega. Desciende unos 59 pies (≈18 m) en solo 450 pies (≈137 m), el equivalente a 5½ pisos."},
+ {id:"t9",n:"Rainey Curve (Curva 9)",lab:"9",at:P[18],b:[140,374],
+  sub:"Barrida rápida cuesta abajo",
+  txt:"Una curva rápida y descendente justo al salir del Corkscrew. Del inicio de la 8 a la 9 la pista cae unos 109 pies (≈33 m). Lleva el nombre de Wayne Rainey, campeón del mundo de 500 cc."},
+ {id:"t10",n:"Curva 10",lab:"10",at:P[19],b:[122,285],
+  sub:"Penúltima curva",
+  txt:"Conecta la Rainey Curve con la horquilla final. Es la penúltima curva de la vuelta."},
+ {id:"t11",n:"Curva 11",lab:"11",at:P[20],b:[126,198],
+  sub:"La más lenta",
+  txt:"La curva más lenta del circuito: se frena pronto, se entra despacio y se sale rápido para lanzarse por la recta de meta."}
+];
+// Fotos: se pueden añadir en el panel (se guardan solo en este navegador).
+var photos={};
+try{photos=JSON.parse(localStorage.getItem("ls-photos-v1")||"{}")||{}}catch(e){photos={}}
+function savePhotos(){try{localStorage.setItem("ls-photos-v1",JSON.stringify(photos));return true}catch(e){return false}}
+
+var NS="http://www.w3.org/2000/svg",svg=document.getElementById("map");
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+var D=pathFrom(P);
+el("path",{d:D,fill:"none",stroke:"#000",opacity:".28","stroke-width":18,"stroke-linejoin":"round",transform:"translate(0,5)"},svg);
+el("path",{d:D,fill:"none",stroke:"#fff","stroke-width":9,"stroke-linejoin":"round","stroke-linecap":"round"},svg);
+// línea de meta
+(function(){var a=P[0],b=P[2],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,c=P[1];
+  el("line",{x1:c[0]-nx*13,y1:c[1]-ny*13,x2:c[0]+nx*13,y2:c[1]+ny*13,stroke:"#1b1b1b","stroke-width":5,"stroke-dasharray":"4 4"},svg);})();
+var t=el("text",{x:30,y:600,fill:"#c9cbd0","font-size":14,"font-family":"system-ui,sans-serif"},svg);t.textContent="↻ sentido de giro: horario";
+
+var zoneEls={};
+Z.forEach(function(z){
+  var g=el("g",{"class":"zone","data-id":z.id},svg),r=z.r||30;
+  if(z.line){
+    var a=P[z.line[0]],b=P[z.line[1]];
+    el("line",{"class":"glow",x1:a[0],y1:a[1],x2:b[0],y2:b[1],"stroke-width":16},g);
+    el("line",{"class":"hit",x1:a[0],y1:a[1],x2:b[0],y2:b[1],"stroke-width":46,"stroke-linecap":"round"},g);
+    z.c=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  }else{
+    z.c=z.at;
+    el("circle",{"class":"hit",cx:z.at[0],cy:z.at[1],r:r},g);
+    el("circle",{"class":"ring",cx:z.at[0],cy:z.at[1],r:r-6},g);
+  }
+  var bg=el("g",{"class":"badge",transform:"translate("+z.b[0]+","+z.b[1]+")"},g);
+  el("circle",{r:z.lab.length>1?13:11},bg);
+  var tx=el("text",{},bg);tx.textContent=z.lab;
+  zoneEls[z.id]=g;
+});
+
+/* panel lateral + tarjeta flotante */
+var side=document.getElementById("side"),tip=document.getElementById("tip"),chips=document.getElementById("chips");
+var pinned=null,hovered=null;
+var camIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+function photoBox(z){
+  var d=document.createElement("div");d.className="ph";
+  if(photos[z.id]){var i=new Image();i.alt=z.n;i.src=photos[z.id];d.appendChild(i)}
+  else{d.innerHTML='<div class="nofoto">'+camIcon+'Foto real pendiente</div>'}
+  return d;
+}
+function zoneById(id){return Z.filter(function(z){return z.id===id})[0]}
+function renderSide(z){
+  side.textContent="";
+  if(!z){var p=document.createElement("p");p.className="empty";p.textContent="Pasa el cursor por el trazado: aparecerá el nombre de cada curva y su foto. Toca una zona para fijar su ficha aquí.";side.appendChild(p);return}
+  var n=document.createElement("span");n.className="num";n.textContent=z.sub;side.appendChild(n);
+  var h=document.createElement("h2");h.textContent=z.n;side.appendChild(h);
+  side.appendChild(photoBox(z));
+  var p2=document.createElement("p");p2.textContent=z.txt;side.appendChild(p2);
+  var btn=document.createElement("button");btn.className="addbtn";btn.type="button";btn.textContent=photos[z.id]?"Cambiar mi foto":"Añadir mi foto de esta zona";
+  var inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.hidden=true;
+  btn.onclick=function(){inp.click()};
+  inp.onchange=function(){if(inp.files[0])loadPhoto(z,inp.files[0])};
+  side.appendChild(btn);side.appendChild(inp);
+  if(photos[z.id]){var rm=document.createElement("button");rm.className="rmbtn";rm.type="button";rm.textContent="Quitar mi foto";rm.onclick=function(){delete photos[z.id];savePhotos();renderSide(z)};side.appendChild(rm)}
+}
+function loadPhoto(z,file){
+  var fr=new FileReader();
+  fr.onload=function(){
+    var im=new Image();
+    im.onload=function(){
+      var s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");
+      c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+      photos[z.id]=c.toDataURL("image/jpeg",.82);savePhotos();renderSide(z);
+    };
+    im.src=fr.result;
+  };
+  fr.readAsDataURL(file);
+}
+function setOn(id){
+  Object.keys(zoneEls).forEach(function(k){zoneEls[k].classList.toggle("on",k===id)});
+  Array.prototype.forEach.call(chips.children,function(c){c.classList.toggle("on",c.dataset.id===id)});
+}
+function showTip(z,x,y){
+  tip.textContent="";
+  tip.appendChild(photoBox(z));
+  var h=document.createElement("h3");h.textContent=z.n;tip.appendChild(h);
+  var s=document.createElement("small");s.textContent=z.sub;tip.appendChild(s);
+  tip.classList.add("show");moveTip(x,y);
+}
+function moveTip(x,y){
+  var w=250,h=tip.offsetHeight||220,L=x+18,T=y+18;
+  if(L+w>innerWidth-8)L=x-w-18;if(T+h>innerHeight-8)T=y-h-18;
+  tip.style.left=Math.max(8,L)+"px";tip.style.top=Math.max(8,T)+"px";
+}
+function hideTip(){tip.classList.remove("show")}
+function activate(id){hovered=id;setOn(id);renderSide(zoneById(id))}
+function restore(){hovered=null;setOn(pinned);renderSide(pinned?zoneById(pinned):null)}
+Z.forEach(function(z){
+  var g=zoneEls[z.id];
+  g.addEventListener("pointerenter",function(e){activate(z.id);showTip(z,e.clientX,e.clientY)});
+  g.addEventListener("pointermove",function(e){moveTip(e.clientX,e.clientY)});
+  g.addEventListener("pointerleave",function(){hideTip();restore()});
+  g.addEventListener("click",function(){pinned=z.id;activate(z.id)});
+  var c=document.createElement("button");c.type="button";c.className="chip";c.dataset.id=z.id;c.textContent=z.n.replace(/ \(.*\)/,"");
+  c.onclick=function(){pinned=z.id;activate(z.id)};
+  c.onfocus=function(){activate(z.id)};
+  chips.appendChild(c);
+});
+renderSide(null);
+
+/* ---------- Calendario ---------- */
+var UPDATED="10 dic 2026";
+var CATS={
+  imsa:{n:"IMSA / Sports cars",c:"#4cc3ff"},
+  moto:{n:"Motos",c:"#ff6b6b"},
+  indy:{n:"IndyCar",c:"#ffd23f"},
+  hist:{n:"Históricos",c:"#b78cff"},
+  race:{n:"Carreras de club / series",c:"#5fe0a3"},
+  bici:{n:"Ciclismo",c:"#ff9f43"}
+};
+var EVENTS=[
+ {n:"Sea Otter Classic",s:"2027-04-15",e:"2027-04-18",k:"bici",d:"Festival de ciclismo y outdoor"},
+ {n:"Monterey SportsCar Championship",s:"2027-04-30",e:"2027-05-02",k:"imsa",d:"Ronda del IMSA WeatherTech SportsCar Championship, con temática retro"},
+ {n:"Mission Foods Racing America",s:"2027-05-06",e:"2027-05-08",k:"race",d:"Fin de semana de carreras de series de club"},
+ {n:"MotoAmerica Superbike SpeedFest",s:"2027-07-09",e:"2027-07-11",k:"moto",d:"Campeonato estadounidense de Superbike"},
+ {n:"Monterey Pre-Reunion",s:"2027-08-07",e:"2027-08-08",k:"hist",d:"Antesala de la Reunión"},
+ {n:"Rolex Monterey Motorsports Reunion",s:"2027-08-11",e:"2027-08-14",k:"hist",d:"Carreras de coches históricos"},
+ {n:"INDYCAR Grand Prix of Monterey",s:"2027-09-03",e:"2027-09-05",k:"indy",d:"Final de temporada del IndyCar"}
+];
+var MES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+function dt(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function fmtRange(a,b){var A=dt(a),B=dt(b);
+  if(A.getMonth()===B.getMonth())return A.getDate()+"–"+B.getDate()+" "+MES[A.getMonth()].slice(0,3)+" "+B.getFullYear();
+  return A.getDate()+" "+MES[A.getMonth()].slice(0,3)+" – "+B.getDate()+" "+MES[B.getMonth()].slice(0,3)+" "+B.getFullYear()}
+function dayStamp(d){return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+function renderCal(){
+  var now=new Date(),today=dayStamp(now);
+  EVENTS.sort(function(a,b){return a.s<b.s?-1:1});
+  // próximo
+  var up=EVENTS.filter(function(ev){return dayStamp(dt(ev.e))>=today})[0],nx=document.getElementById("next");nx.textContent="";
+  var sm=document.createElement("small"),b=document.createElement("b"),sp=document.createElement("span");
+  if(up){
+    var st=dt(up.s),days=Math.round((st-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+    sm.textContent=days<=0?"En curso":"Próximo evento";b.textContent=up.n;
+    sp.textContent=fmtRange(up.s,up.e)+(days>0?" · faltan "+days+" días":"");
+  }else{sm.textContent="Calendario";b.textContent="No hay más eventos anunciados";sp.textContent="Vuelve pronto: se anuncian nuevas fechas."}
+  nx.appendChild(sm);nx.appendChild(b);nx.appendChild(sp);
+  // leyenda
+  var lg=document.getElementById("legend");lg.textContent="";
+  Object.keys(CATS).forEach(function(k){if(!EVENTS.some(function(e){return e.k===k}))return;
+    var s=document.createElement("span"),i=document.createElement("i");i.style.background=CATS[k].c;s.appendChild(i);s.appendChild(document.createTextNode(CATS[k].n));lg.appendChild(s)});
+  // lista
+  var ul=document.getElementById("evlist");ul.textContent="";
+  EVENTS.forEach(function(ev,idx){
+    var li=document.createElement("li");li.style.setProperty("--c",CATS[ev.k].c);li.dataset.i=idx;
+    if(dayStamp(dt(ev.e))<today)li.className="past";
+    var d=document.createElement("div"),n=document.createElement("div"),s=document.createElement("div");
+    d.className="d";d.textContent=fmtRange(ev.s,ev.e);n.className="n";n.textContent=ev.n;s.className="s";s.textContent=ev.d;
+    li.appendChild(d);li.appendChild(n);li.appendChild(s);ul.appendChild(li);
+  });
+  // meses: de diciembre 2026 a diciembre 2027
+  var mo=document.getElementById("months");mo.textContent="";
+  var y=2026,m=11;
+  for(var q=0;q<13;q++){
+    var box=document.createElement("div");box.className="month";
+    var h=document.createElement("h3");h.textContent=MES[m]+" "+y;box.appendChild(h);
+    var dw=document.createElement("div");dw.className="dow";"LMXJVSD".split("").forEach(function(c){var s=document.createElement("span");s.textContent=c;dw.appendChild(s)});box.appendChild(dw);
+    var gd=document.createElement("div");gd.className="days";
+    var first=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate();
+    for(var i=0;i<first;i++)gd.appendChild(document.createElement("span"));
+    for(var day=1;day<=dim;day++){
+      var sp2=document.createElement("span");sp2.textContent=day;
+      var stamp=y*10000+(m+1)*100+day;
+      for(var j=0;j<EVENTS.length;j++){var E=EVENTS[j];
+        if(stamp>=dayStamp(dt(E.s))&&stamp<=dayStamp(dt(E.e))){sp2.className="ev";sp2.style.background=CATS[E.k].c;sp2.dataset.i=j;sp2.title=E.n;break}}
+      gd.appendChild(sp2);
+    }
+    box.appendChild(gd);mo.appendChild(box);
+    m++;if(m>11){m=0;y++}
+  }
+  function hl(i,on){document.querySelectorAll('[data-i="'+i+'"]').forEach(function(n){n.classList.toggle("hl",on)})}
+  document.getElementById("p-calendario").addEventListener("mouseover",function(e){var t=e.target.closest("[data-i]");if(t)hl(t.dataset.i,true)});
+  document.getElementById("p-calendario").addEventListener("mouseout",function(e){var t=e.target.closest("[data-i]");if(t)hl(t.dataset.i,false)});
+  var note=document.getElementById("calnote");note.textContent="";
+  note.appendChild(document.createTextNode("Fechas según el calendario oficial del circuito, consultado el "+UPDATED+". Los eventos ya pasados se atenúan y el «próximo evento» se calcula solo con la fecha de hoy. Para ver entradas y novedades: "));
+  var a=document.createElement("a");a.href="https://weathertechraceway.com/pages/season-events";a.target="_blank";a.rel="noopener";a.textContent="calendario oficial de WeatherTech Raceway";note.appendChild(a);note.appendChild(document.createTextNode("."));
+}
+renderCal();
+
+/* ---------- Curiosidades ---------- */
+var FACTS=[
+ ["3 de 11","Curvas con nombre","Solo la Andretti Hairpin (2), el Corkscrew (8 y 8A) y la Rainey Curve (9) tienen nombre propio. Además, la recta entre la 6 y la 7 se llama Rahal Straight."],
+ ["5½ pisos","El Corkscrew","Entre la entrada de la 8 y la salida de la 8A el asfalto cae unos 59 pies (≈18 m) en solo 450 pies (≈137 m)."],
+ ["109 pies","Más caída aún","Del inicio de la curva 8 a la 9 el desnivel es de unos 109 pies (≈33 m): más que el propio Corkscrew."],
+ ["Lago seco","Qué significa el nombre","«Laguna Seca» es «laguna seca» en español: el circuito se construyó alrededor del lecho de un lago que ya no tenía agua."],
+ ["Nunca F1","Casi fue Gran Premio","Laguna Seca se consideró para el Gran Premio de EE. UU. de Fórmula 1 a partir de 1989, pero se eligió Phoenix: se juzgó demasiado remoto y pequeño."],
+ ["1:08.4168","Récord de carrera","Álex Palou, con un Dallara de IndyCar en 2023. El tiempo de Marc Gené con un Ferrari de F1 en 2012 (1:05.786) es extraoficial."],
+ ["1,9 mi","El circuito original","Al abrir en 1957 medía 1,9 millas y tenía 9 curvas. Hoy son 2,238 millas y 11 curvas."],
+ ["1,5 M $","Costó poco para lo que es","La construcción costó 1,5 millones de dólares, recaudados entre empresas y particulares de la zona."],
+ ["3 nombres","Un circuito, tres marcas","Laguna Seca Raceway (1957–2001), Mazda Raceway Laguna Seca (2002–2017) y WeatherTech Raceway Laguna Seca (desde 2018)."],
+ ["The Pass","Zanardi, 1996","En la última vuelta, Alex Zanardi adelantó a Bryan Herta por el interior del Corkscrew para ganar. Todavía se cita como uno de los adelantamientos más famosos."],
+ ["55 m","Desnivel total","El circuito sube y baja unos 180 pies (≈55 m) en cada vuelta, algo poco habitual en un circuito norteamericano."],
+ ["2006","La joroba desaparece","Se aplanó el resalto de lo alto de la Rahal Straight para las motos. Quedan restos de la configuración antigua cerca de los aparcamientos entre las curvas 2 y 5."]
+];
+var fc=document.getElementById("facts");
+FACTS.forEach(function(f,i){
+  var c=document.createElement("article");c.className="fact";
+  var ic=document.createElement("div");ic.className="ic";ic.textContent=(i+1);
+  var b=document.createElement("div");b.className="big";b.textContent=f[0];
+  var h=document.createElement("h3");h.textContent=f[1];
+  var p=document.createElement("p");p.textContent=f[2];
+  c.appendChild(ic);c.appendChild(b);c.appendChild(h);c.appendChild(p);fc.appendChild(c);
+});
+
+showTab(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
