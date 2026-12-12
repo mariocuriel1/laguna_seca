@@ -312,6 +312,13 @@ var PHOTOS_WEB={
  cork:{f:"Horag_Corkscrew.jpg",page:"Horag_Corkscrew.jpg",by:"Horag",cap:"El Corkscrew"},
  rahal:{f:"Nine_rider_echelon_on_the_Rahal_Straight_at_Laguna_Seca_%2842713303802%29.jpg",page:"Nine_rider_echelon_on_the_Rahal_Straight_at_Laguna_Seca_(42713303802).jpg",by:"Ray Rogers",cap:"Ciclistas en la Rahal Straight (Tour de California 2018)"}
 };
+// Imágenes de prueba para el resto de zonas (no son de cada curva; solo comprueban que se cargan).
+var TEST=[
+ {f:"Laguna_Seca_from_the_top_of_the_Hill.jpg",page:"Laguna_Seca_from_the_top_of_the_Hill.jpg",cap:"Imagen de prueba: vista general del circuito"},
+ {f:"Bobby_Rahal_and_Scott_Pruett_1991_Laguna_Seca.jpg",page:"Bobby_Rahal_and_Scott_Pruett_1991_Laguna_Seca.jpg",cap:"Imagen de prueba: carrera CART de 1991"},
+ {f:"Corkscrew_Turn,_Mazda_Raceway_Laguna_Seca.jpg",page:"Corkscrew_Turn,_Mazda_Raceway_Laguna_Seca.jpg",cap:"Imagen de prueba: el Corkscrew"}
+];
+Z.forEach(function(z,i){if(!PHOTOS_WEB[z.id])PHOTOS_WEB[z.id]=TEST[i%TEST.length]});
 function photoBox(z,credit){
   var d=document.createElement("div");d.className="ph";
   var w=PHOTOS_WEB[z.id];
@@ -319,7 +326,7 @@ function photoBox(z,credit){
   if(photos[z.id]){var i=new Image();i.alt=z.n;i.src=photos[z.id];d.appendChild(i)}
   else if(w){
     var im=new Image();im.alt=w.cap;im.referrerPolicy="no-referrer";
-    im.onload=function(){if(credit){credit.textContent="";credit.appendChild(document.createTextNode(w.cap+" · Foto: "+w.by+", "));
+    im.onload=function(){if(credit){credit.textContent="";credit.appendChild(document.createTextNode(w.cap+" · "+(w.by?"Foto: "+w.by+", ":"Fuente: ")));
       var a=document.createElement("a");a.href="https://commons.wikimedia.org/wiki/File:"+encodeURI(w.page);a.target="_blank";a.rel="noopener";a.textContent="Wikimedia Commons";credit.appendChild(a);credit.hidden=false}};
     im.onerror=function(){d.textContent="";empty()};
     im.src=WEB+w.f+"?width=800";d.appendChild(im);
