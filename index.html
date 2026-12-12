@@ -79,6 +79,7 @@ svg#map{width:100%;height:auto;max-height:84vh;display:block;touch-action:manipu
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .ph .nofoto{text-align:center;color:var(--mute);font-size:13px;padding:10px}
 .ph .nofoto svg{width:44px;height:44px;opacity:.5;display:block;margin:0 auto 6px}
+.credit{font-size:12px!important;color:var(--mute)!important;margin:6px 0 0!important}
 .addbtn{margin-top:10px;background:none;border:1px dashed #ffffff55;border-radius:10px;padding:8px 12px;font-size:13px;color:var(--mute);width:100%}
 .addbtn:hover{color:var(--ink);border-color:var(--acc)}
 .rmbtn{margin-top:6px;background:none;border:0;color:var(--mute);font-size:12px;text-decoration:underline;padding:0}
@@ -305,10 +306,25 @@ Z.forEach(function(z){
 var side=document.getElementById("side"),tip=document.getElementById("tip"),chips=document.getElementById("chips");
 var pinned=null,hovered=null;
 var camIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
-function photoBox(z){
+// Fotos de Wikimedia Commons cargadas directamente desde su servidor.
+var WEB="https://commons.wikimedia.org/wiki/Special:FilePath/";
+var PHOTOS_WEB={
+ cork:{f:"Horag_Corkscrew.jpg",page:"Horag_Corkscrew.jpg",by:"Horag",cap:"El Corkscrew"},
+ rahal:{f:"Nine_rider_echelon_on_the_Rahal_Straight_at_Laguna_Seca_%2842713303802%29.jpg",page:"Nine_rider_echelon_on_the_Rahal_Straight_at_Laguna_Seca_(42713303802).jpg",by:"Ray Rogers",cap:"Ciclistas en la Rahal Straight (Tour de California 2018)"}
+};
+function photoBox(z,credit){
   var d=document.createElement("div");d.className="ph";
+  var w=PHOTOS_WEB[z.id];
+  function empty(){d.innerHTML='<div class="nofoto">'+camIcon+'Foto real pendiente</div>'}
   if(photos[z.id]){var i=new Image();i.alt=z.n;i.src=photos[z.id];d.appendChild(i)}
-  else{d.innerHTML='<div class="nofoto">'+camIcon+'Foto real pendiente</div>'}
+  else if(w){
+    var im=new Image();im.alt=w.cap;im.referrerPolicy="no-referrer";
+    im.onload=function(){if(credit){credit.textContent="";credit.appendChild(document.createTextNode(w.cap+" · Foto: "+w.by+", "));
+      var a=document.createElement("a");a.href="https://commons.wikimedia.org/wiki/File:"+encodeURI(w.page);a.target="_blank";a.rel="noopener";a.textContent="Wikimedia Commons";credit.appendChild(a);credit.hidden=false}};
+    im.onerror=function(){d.textContent="";empty()};
+    im.src=WEB+w.f+"?width=800";d.appendChild(im);
+  }
+  else empty();
   return d;
 }
 function zoneById(id){return Z.filter(function(z){return z.id===id})[0]}
@@ -317,7 +333,8 @@ function renderSide(z){
   if(!z){var p=document.createElement("p");p.className="empty";p.textContent="Pasa el cursor por el trazado: aparecerá el nombre de cada curva y su foto. Toca una zona para fijar su ficha aquí.";side.appendChild(p);return}
   var n=document.createElement("span");n.className="num";n.textContent=z.sub;side.appendChild(n);
   var h=document.createElement("h2");h.textContent=z.n;side.appendChild(h);
-  side.appendChild(photoBox(z));
+  var cr=document.createElement("p");cr.className="credit";cr.hidden=true;
+  side.appendChild(photoBox(z,cr));side.appendChild(cr);
   var p2=document.createElement("p");p2.textContent=z.txt;side.appendChild(p2);
   var btn=document.createElement("button");btn.className="addbtn";btn.type="button";btn.textContent=photos[z.id]?"Cambiar mi foto":"Añadir mi foto de esta zona";
   var inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.hidden=true;
