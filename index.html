@@ -56,15 +56,15 @@ section.pane[hidden]{display:none}
 .homegrid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
 @media(max-width:900px){.homegrid{grid-template-columns:1fr}}
 .mapwrap{background:var(--bg);border-radius:18px;padding:8px;position:relative;box-shadow:inset 0 0 0 1px #ffffff14;background-image:radial-gradient(circle at 30% 20%,#4a4d53 0,#3b3e43 60%)}
-svg#map{width:100%;height:auto;display:block;touch-action:manipulation}
+svg#map{width:100%;height:auto;max-height:84vh;display:block;touch-action:manipulation}.trackimg{filter:drop-shadow(0 8px 0 rgba(0,0,0,.28))}
 .hint{color:var(--mute);font-size:13px;text-align:center;margin:8px 0 2px}
 .zone{cursor:pointer}
 .zone .hit{fill:transparent;stroke:transparent}
-.zone .ring{fill:none;stroke:var(--acc);stroke-width:3;opacity:0;transition:opacity .15s}
+.zone .ring{fill:none;stroke:var(--acc);stroke-width:6;opacity:0;transition:opacity .15s}
 .zone .glow{stroke:var(--acc);opacity:0;transition:opacity .15s;fill:none;stroke-linecap:round}
 .zone.on .ring,.zone.on .glow{opacity:1}
-.badge circle{fill:#2a2c30;stroke:#ffffffcc;stroke-width:1.5;transition:fill .15s}
-.badge text{fill:#fff;font:700 12px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.badge circle{fill:#2a2c30;stroke:#ffffffcc;stroke-width:3;transition:fill .15s}
+.badge text{fill:#fff;font:700 24px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .zone.on .badge circle{fill:var(--acc);stroke:var(--acc)}
 .zone.on .badge text{fill:#1b1b1b}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
@@ -98,8 +98,8 @@ svg#map{width:100%;height:auto;display:block;touch-action:manipulation}
 <div class="homegrid">
   <div>
     <div class="mapwrap">
-      <svg id="map" viewBox="0 0 1000 620" role="img" aria-label="Trazado esquemático de Laguna Seca con sus 11 curvas"></svg>
-      <p class="hint">Pasa el cursor por cada zona del trazado (o toca en el móvil). Mapa esquemático, no a escala.</p>
+      <svg id="map" viewBox="0 0 1280 1271" role="img" aria-label="Trazado de Laguna Seca con sus 11 curvas"></svg>
+      <p class="hint">Pasa el cursor por cada zona del trazado (o toca en el móvil). Trazado basado en el mapa de Laguna Seca de Wikimedia Commons.</p>
     </div>
     <div class="chips" id="chips" aria-label="Zonas del circuito"></div>
   </div>
@@ -232,56 +232,45 @@ document.querySelector("nav.tabs").addEventListener("keydown",function(e){
 window.addEventListener("hashchange",function(){showTab(location.hash.slice(1))});
 
 /* ---------- Mapa ---------- */
-// Puntos del trazado (sentido horario). Esquema, no a escala.
-var P=[[230,150],[370,122],[500,108],[600,125],[665,175],[725,235],[775,285],[830,335],[790,385],[720,405],[660,430],[625,480],[570,525],[470,545],[380,525],[310,490],[262,440],[232,402],[185,350],[165,285],[170,205]];
-function pathFrom(pts){
-  var n=pts.length,d="M"+pts[0][0]+" "+pts[0][1];
-  for(var i=0;i<n;i++){
-    var p0=pts[(i+n-1)%n],p1=pts[i],p2=pts[(i+1)%n],p3=pts[(i+2)%n];
-    d+=" C"+(p1[0]+(p2[0]-p0[0])/6).toFixed(1)+" "+(p1[1]+(p2[1]-p0[1])/6).toFixed(1)+" "+(p2[0]-(p3[0]-p1[0])/6).toFixed(1)+" "+(p2[1]-(p3[1]-p1[1])/6).toFixed(1)+" "+p2[0]+" "+p2[1];
-  }
-  return d+"Z";
-}
-var mid=function(a,b){return [(P[a][0]+P[b][0])/2,(P[a][1]+P[b][1])/2]};
-// Zonas. line:[i,j] = tramo recto; at = centro de la zona circular; b = posición de la insignia.
+// Trazado real (mapa limpiado a blanco). Coordenadas sobre una imagen de 1280 x 1271.
 var Z=[
- {id:"meta",n:"Recta de meta",lab:"M",line:[0,2],b:[360,78],
+ {id:"meta",n:"Recta de meta",lab:"M",line:[[530,1238],[770,1234]],b:[520,1172],
   sub:"Salida y meta",
   txt:"La recta principal, donde arrancan las carreras. Pasa bajo el puente Mission Foods, estrenado con el reasfaltado completo de 2023, y desemboca en la curva 1."},
- {id:"t1",n:"Curva 1",lab:"1",at:P[3],b:[600,84],
+ {id:"t1",n:"Curva 1",lab:"1",at:[905,1195],b:[918,1243],
   sub:"Ciega y a fondo",
   txt:"Una curva ciega que se toma a fondo justo después del puente de meta. Parece sencilla, pero muchos pilotos la temen. En 2006 se derribó el antiguo centro de medios para ampliar su escapatoria."},
- {id:"t2",n:"Andretti Hairpin (Curva 2)",lab:"2",at:P[7],b:[872,335],
+ {id:"t2",n:"Andretti Hairpin (Curva 2)",lab:"2",at:[1040,1040],r:58,b:[1118,990],
   sub:"Horquilla de Mario Andretti",
   txt:"Una horquilla lenta y técnica, con doble ápice, que se llega tras una gran frenada: uno de los mejores puntos de adelantamiento. Lleva el nombre de Mario Andretti, campeón del mundo de F1."},
- {id:"t3",n:"Curva 3",lab:"3",at:P[9],b:[722,444],
+ {id:"t3",n:"Curva 3",lab:"3",at:[690,1132],b:[722,1092],
   sub:"Sección interior",
   txt:"La entrada a la sección interior del circuito, añadida en 1988 para alargar la pista y cumplir los requisitos del Mundial de motociclismo."},
- {id:"t4",n:"Curva 4",lab:"4",at:P[10],b:[690,395],
+ {id:"t4",n:"Curva 4",lab:"4",at:[612,790],b:[652,790],
   sub:"Sección interior",
   txt:"Segunda curva de la sección interior de 1988. Antes de esa reforma, la curva 2 conducía directamente a lo que hoy es la curva 5."},
- {id:"t5",n:"Curva 5",lab:"5",at:P[11],b:[665,512],
+ {id:"t5",n:"Curva 5",lab:"5",at:[1260,490],b:[1222,486],
   sub:"Cuesta arriba",
   txt:"Curva rápida en subida. Los pilotos la señalan, junto con la 2, la 6, el Corkscrew y la última curva, entre los puntos donde se puede adelantar."},
- {id:"t6",n:"Curva 6",lab:"6",at:P[12],b:[540,572],
+ {id:"t6",n:"Curva 6",lab:"6",at:[985,28],b:[950,72],
   sub:"La cima",
   txt:"La subida llega a lo alto de la colina. Desde aquí empieza la Rahal Straight, y desde aquí se prepara todo el tramo final de la vuelta."},
- {id:"rahal",n:"Rahal Straight",lab:"R",line:[13,14],b:[425,586],
+ {id:"rahal",n:"Rahal Straight",lab:"R",line:[[490,142],[740,45]],b:[640,52],
   sub:"Entre la curva 6 y la 7",
   txt:"La recta que sube por el lado este del circuito, llamada así por Bobby Rahal, cuatro veces ganador consecutivo en CART aquí. En 2006 se aplanó la «joroba» de su parte alta para las motos."},
- {id:"t7",n:"Curva 7",lab:"7",at:P[15],b:[340,528],
+ {id:"t7",n:"Curva 7",lab:"7",at:[440,185],b:[440,283],
   sub:"Antes del Corkscrew",
   txt:"La última frenada antes de la cresta del Corkscrew. Se llega cruzando un cambio de rasante, con el coche ya orientado para tirarse cuesta abajo."},
- {id:"cork",n:"The Corkscrew (Curvas 8 y 8A)",lab:"8",at:mid(16,17),b:[218,462],r:36,
+ {id:"cork",n:"The Corkscrew (Curvas 8 y 8A)",lab:"8",at:[272,268],r:56,b:[350,300],
   sub:"Izquierda-derecha en caída",
   txt:"La curva más famosa del automovilismo estadounidense: una izquierda y una derecha cerradas en una caída ciega. Desciende unos 59 pies (≈18 m) en solo 450 pies (≈137 m), el equivalente a 5½ pisos."},
- {id:"t9",n:"Rainey Curve (Curva 9)",lab:"9",at:P[18],b:[140,374],
+ {id:"t9",n:"Rainey Curve (Curva 9)",lab:"9",at:[35,490],b:[84,487],
   sub:"Barrida rápida cuesta abajo",
   txt:"Una curva rápida y descendente justo al salir del Corkscrew. Del inicio de la 8 a la 9 la pista cae unos 109 pies (≈33 m). Lleva el nombre de Wayne Rainey, campeón del mundo de 500 cc."},
- {id:"t10",n:"Curva 10",lab:"10",at:P[19],b:[122,285],
+ {id:"t10",n:"Curva 10",lab:"10",at:[245,790],b:[197,792],
   sub:"Penúltima curva",
   txt:"Conecta la Rainey Curve con la horquilla final. Es la penúltima curva de la vuelta."},
- {id:"t11",n:"Curva 11",lab:"11",at:P[20],b:[126,198],
+ {id:"t11",n:"Curva 11",lab:"11",at:[20,1135],b:[52,1196],
   sub:"La más lenta",
   txt:"La curva más lenta del circuito: se frena pronto, se entra despacio y se sale rápido para lanzarse por la recta de meta."}
 ];
@@ -292,29 +281,22 @@ function savePhotos(){try{localStorage.setItem("ls-photos-v1",JSON.stringify(pho
 
 var NS="http://www.w3.org/2000/svg",svg=document.getElementById("map");
 function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
-var D=pathFrom(P);
-el("path",{d:D,fill:"none",stroke:"#000",opacity:".28","stroke-width":18,"stroke-linejoin":"round",transform:"translate(0,5)"},svg);
-el("path",{d:D,fill:"none",stroke:"#fff","stroke-width":9,"stroke-linejoin":"round","stroke-linecap":"round"},svg);
-// línea de meta
-(function(){var a=P[0],b=P[2],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,c=P[1];
-  el("line",{x1:c[0]-nx*13,y1:c[1]-ny*13,x2:c[0]+nx*13,y2:c[1]+ny*13,stroke:"#1b1b1b","stroke-width":5,"stroke-dasharray":"4 4"},svg);})();
-var t=el("text",{x:30,y:600,fill:"#c9cbd0","font-size":14,"font-family":"system-ui,sans-serif"},svg);t.textContent="↻ sentido de giro: horario";
+var img=el("image",{href:"track.png",x:0,y:0,width:1280,height:1271,"class":"trackimg"},svg);
+var t=el("text",{x:30,y:1255,fill:"#c9cbd0","font-size":26,"font-family":"system-ui,sans-serif"},svg);t.textContent="\u21ba sentido de giro: antihorario";
 
 var zoneEls={};
 Z.forEach(function(z){
-  var g=el("g",{"class":"zone","data-id":z.id},svg),r=z.r||30;
+  var g=el("g",{"class":"zone","data-id":z.id},svg),r=z.r||40;
   if(z.line){
-    var a=P[z.line[0]],b=P[z.line[1]];
-    el("line",{"class":"glow",x1:a[0],y1:a[1],x2:b[0],y2:b[1],"stroke-width":16},g);
-    el("line",{"class":"hit",x1:a[0],y1:a[1],x2:b[0],y2:b[1],"stroke-width":46,"stroke-linecap":"round"},g);
-    z.c=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+    var a=z.line[0],b=z.line[1];
+    el("line",{"class":"glow",x1:a[0],y1:a[1],x2:b[0],y2:b[1],"stroke-width":30},g);
+    el("line",{"class":"hit",x1:a[0],y1:a[1],x2:b[0],y2:b[1],"stroke-width":70,"stroke-linecap":"round"},g);
   }else{
-    z.c=z.at;
     el("circle",{"class":"hit",cx:z.at[0],cy:z.at[1],r:r},g);
-    el("circle",{"class":"ring",cx:z.at[0],cy:z.at[1],r:r-6},g);
+    el("circle",{"class":"ring",cx:z.at[0],cy:z.at[1],r:r-8},g);
   }
   var bg=el("g",{"class":"badge",transform:"translate("+z.b[0]+","+z.b[1]+")"},g);
-  el("circle",{r:z.lab.length>1?13:11},bg);
+  el("circle",{r:z.lab.length>1?26:22},bg);
   var tx=el("text",{},bg);tx.textContent=z.lab;
   zoneEls[z.id]=g;
 });
